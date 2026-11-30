@@ -3,7 +3,7 @@ import { Tooltip, TooltipContent, TooltipTrigger } from "./ui/tooltip";
 
 import { Plus } from "lucide-react";
 import { getImagePath } from "@/lib/getImagePath";
-import { motion } from "framer-motion";
+import { type HTMLMotionProps, motion } from "framer-motion";
 
 // Move static data outside component to prevent re-creation on every render
 const skills = [
@@ -69,8 +69,11 @@ const skills = [
   },
 ] as const;
 
-const SkillItem = memo(({ skill }: { skill: (typeof skills)[number] }) => (
+const SkillItem = memo(({ skill, ...props }: { skill: (typeof skills)[number] } & HTMLMotionProps<"li">) => (
+  // props/ref come from TooltipTrigger asChild
   <motion.li
+    {...props}
+    tabIndex={0}
     className="aspect-square w-full border border-foreground flex flex-col items-center justify-center p-3 md:p-4 gap-2 md:gap-3 relative overflow-hidden modal-cut bg-black"
     initial="initial"
     whileHover="hover"
@@ -122,7 +125,7 @@ const Skills: React.FC = () => {
         <ul className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 gap-4 md:gap-8 lg:gap-20">
           {skills.map((skill) => (
             <Tooltip key={skill.name} delayDuration={500}>
-              <TooltipTrigger>
+              <TooltipTrigger asChild>
                 <SkillItem skill={skill} />
               </TooltipTrigger>
               <TooltipContent className="text-sm">

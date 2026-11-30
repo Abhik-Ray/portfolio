@@ -1,25 +1,24 @@
 import { AnimatePresence, motion } from 'framer-motion';
 import React, { memo, useCallback, useMemo, useState } from 'react';
 
-import { getImagePath } from '@/lib/getImagePath';
-
+// Images live in /art (outside public/): Vite only bundles the ones referenced here, and only if this component is imported.
 // Move static data outside component to prevent re-creation on every render
 const artworks = [
-    { id: 1, src: '/Art/cyberpunk-bedroom.png', title: 'Cyberpunk Bedroom', category: 'Environment' },
-    { id: 2, src: '/Art/assassins_creed_neon.png', title: 'Assassin\'s Creed Neon', category: 'Wallpaper' },
-    { id: 3, src: '/Art/rainbow6_neon.png', title: 'Rainbow 6 Neon', category: 'Wallpaper' },
-    { id: 4, src: '/Art/skyrim_neon.png', title: 'Skyrim Neon', category: 'Wallpaper' },
-    { id: 5, src: '/Art/oblivion_neon.png', title: 'Oblivion Neon', category: 'Wallpaper' },
-    { id: 6, src: '/Art/Altair!!.png', title: 'Altair', category: 'Character' },
-    { id: 7, src: '/Art/altair4k.png', title: 'Altair 4K', category: 'Character' },
-    { id: 8, src: '/Art/altairknives.png', title: 'Altair Knives', category: 'Character' },
-    { id: 9, src: '/Art/TieFighter.png', title: 'Tie Fighter', category: 'Model' },
-    { id: 10, src: '/Art/UberCar.png', title: 'Uber Car', category: 'Model' },
-    { id: 11, src: '/Art/UberCarReplica.png', title: 'Uber Car', category: 'Model' },
-    { id: 12, src: '/Art/bonfire.png', title: 'Bonfire', category: 'Wallpaper' },
-    { id: 13, src: '/Art/zelda.png', title: 'Zelda', category: 'Wallpaper' },
-    { id: 14, src: '/Art/Tai.png', title: 'Tai', category: 'Model' },
-    { id: 15, src: '/Art/Render1-200-1080.png', title: 'Swedish Stuga', category: 'Environment' },
+    { id: 1, src: new URL('../art/cyberpunk-bedroom.png', import.meta.url).href, title: 'Cyberpunk Bedroom', category: 'Environment' },
+    { id: 2, src: new URL('../art/assassins_creed_neon.png', import.meta.url).href, title: 'Assassin\'s Creed Neon', category: 'Wallpaper' },
+    { id: 3, src: new URL('../art/rainbow6_neon.png', import.meta.url).href, title: 'Rainbow 6 Neon', category: 'Wallpaper' },
+    { id: 4, src: new URL('../art/skyrim_neon.png', import.meta.url).href, title: 'Skyrim Neon', category: 'Wallpaper' },
+    { id: 5, src: new URL('../art/oblivion_neon.png', import.meta.url).href, title: 'Oblivion Neon', category: 'Wallpaper' },
+    { id: 6, src: new URL('../art/Altair!!.png', import.meta.url).href, title: 'Altair', category: 'Character' },
+    { id: 7, src: new URL('../art/altair4k.png', import.meta.url).href, title: 'Altair 4K', category: 'Character' },
+    { id: 8, src: new URL('../art/altairknives.png', import.meta.url).href, title: 'Altair Knives', category: 'Character' },
+    { id: 9, src: new URL('../art/TieFighter.png', import.meta.url).href, title: 'Tie Fighter', category: 'Model' },
+    { id: 10, src: new URL('../art/UberCar.png', import.meta.url).href, title: 'Uber Car', category: 'Model' },
+    { id: 11, src: new URL('../art/UberCarReplica.png', import.meta.url).href, title: 'Uber Car', category: 'Model' },
+    { id: 12, src: new URL('../art/bonfire.png', import.meta.url).href, title: 'Bonfire', category: 'Wallpaper' },
+    { id: 13, src: new URL('../art/zelda.png', import.meta.url).href, title: 'Zelda', category: 'Wallpaper' },
+    { id: 14, src: new URL('../art/Tai.png', import.meta.url).href, title: 'Tai', category: 'Model' },
+    { id: 15, src: new URL('../art/Render1-200-1080.png', import.meta.url).href, title: 'Swedish Stuga', category: 'Environment' },
 ] as const;
 
 const categories = ['All', 'Environment', 'Wallpaper', 'Character', 'Model'] as const;
@@ -41,7 +40,7 @@ const ArtworkCard = memo(({ artwork, onClick }: { artwork: typeof artworks[numbe
 
         <div className="relative aspect-[4/3] bg-black/50">
             <img
-                src={getImagePath(artwork.src)}
+                src={artwork.src}
                 alt={artwork.title}
                 loading="lazy"
                 decoding="async"
@@ -173,7 +172,7 @@ const Art: React.FC = () => {
                                 
                                 <div className="relative w-full h-full">
                                     <img
-                                        src={getImagePath(selectedArtwork.src)}
+                                        src={selectedArtwork.src}
                                         alt={selectedArtwork.title}
                                         className="absolute inset-0 w-full h-full object-contain"
                                         sizes="100vw"

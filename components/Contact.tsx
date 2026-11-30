@@ -82,14 +82,18 @@ const Contact = forwardRef<HTMLDivElement>((props, ref) => {
           <div className="bg-black border border-primary p-8 md:p-12 relative overflow-hidden">
             {/* Scanline effect */}
             <motion.div
-              className="absolute top-0 left-0 w-full h-0.5 bg-primary opacity-30"
-              animate={{ y: [0, 600] }}
+              aria-hidden="true"
+              className="absolute inset-0 pointer-events-none"
+              initial={{ y: "0%" }}
+              whileInView={{ y: ["0%", "100%"] }}
               transition={{
                 duration: 3,
                 repeat: Infinity,
                 ease: "linear",
               }}
-            />
+            >
+              <div className="h-0.5 bg-primary opacity-30" />
+            </motion.div>
 
             {/* Grid pattern overlay */}
             <div

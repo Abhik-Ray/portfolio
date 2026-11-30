@@ -1,7 +1,8 @@
 import { Card } from "./ui/card";
 
 import { getImagePath } from "@/lib/getImagePath";
-import { motion } from "framer-motion";
+import { animate, motion, useMotionValue, useTransform } from "framer-motion";
+import { useEffect } from "react";
 
 // Typewriter component for typing effect
 const TypewriterText = ({
@@ -15,26 +16,26 @@ const TypewriterText = ({
   className?: string;
   speed?: number;
 }) => {
+  // The visible text is a motion value, so typing updates the DOM without re-rendering React.
+  const count = useMotionValue(0);
+  const shown = useTransform(count, (v) => text.slice(0, Math.round(v)));
+
+  useEffect(() => {
+    const controls = animate(count, text.length, {
+      delay,
+      duration: text.length * speed,
+      ease: "linear",
+    });
+    return () => controls.stop();
+  }, [count, text.length, delay, speed]);
+
   return (
-    <motion.span
-      className={className}
-      initial={{ opacity: 1 }}
-      animate={{ opacity: 1 }}
-    >
-      {text.split("").map((char, index) => (
-        <motion.span
-          key={index}
-          initial={{ opacity: 0 }}
-          animate={{ opacity: 1 }}
-          transition={{
-            delay: delay + index * speed,
-            duration: 0,
-          }}
-        >
-          {char}
-        </motion.span>
-      ))}
-    </motion.span>
+    <span className={`relative inline-block ${className}`}>
+      <span className="sr-only">{text}</span>
+      {/* Invisible full text reserves the final width so nothing shifts while typing */}
+      <span aria-hidden="true" className="invisible">{text}</span>
+      <motion.span aria-hidden="true" className="absolute inset-0 whitespace-pre">{shown}</motion.span>
+    </span>
   );
 };
 
@@ -45,7 +46,7 @@ export default function Hero() {
         className={
           "flex justify-center items-center"
         }
-        initial={{ scale: 0 }}
+        initial={{ scale: 0.9 }}
         animate={{ scale: 1 }}
       >
         <Card className="bg-slate-900 border-2 border-cyan-400 rounded-none relative p-8 min-w-96 max-w-2xl hero-card">

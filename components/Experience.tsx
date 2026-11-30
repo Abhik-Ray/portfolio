@@ -15,11 +15,10 @@ const containerVariants = {
 };
 
 const itemVariants = {
-  hidden: { opacity: 0, x: -50, filter: "blur(10px)" },
+  hidden: { opacity: 0, x: -50 },
   visible: { 
     opacity: 1, 
     x: 0,
-    filter: "blur(0px)",
     transition: { 
       type: "spring" as const,
       stiffness: 100,
@@ -123,13 +122,15 @@ const Experience: React.FC = () => {
           className="space-y-24 relative"
           variants={containerVariants}
           initial="hidden"
-          animate="visible"
+          whileInView="visible"
+          viewport={{ once: true, amount: 0.1 }}
         >
           {/* Animated vertical timeline line */}
           <motion.div 
             className="absolute left-[7px] md:left-1/2 top-0 bottom-0 w-0.5 bg-foreground/50"
             initial={{ scaleY: 0, originY: 0 }}
-            animate={{ scaleY: 1 }}
+            whileInView={{ scaleY: 1 }}
+            viewport={{ once: true }}
             transition={{ duration: 2, ease: "easeOut" }}
           />
 
@@ -146,7 +147,8 @@ const Experience: React.FC = () => {
               className="absolute inset-x-0 top-0"
               style={{ height: "calc(100% - 6rem)", willChange: "transform, opacity" }}
               initial={{ y: "0%", opacity: 0 }}
-              animate={{
+              // whileInView (not animate) so the loop stops while off screen
+              whileInView={{
                 y: ["0%", "100%"],
                 opacity: [0, 1, 1, 0]
               }}
