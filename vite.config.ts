@@ -1,7 +1,6 @@
 import tailwindcss from "@tailwindcss/vite";
 import react from "@vitejs/plugin-react";
 import { fileURLToPath } from "node:url";
-import svgr from "vite-plugin-svgr";
 import { defineConfig } from "vitest/config";
 
 export default defineConfig({
@@ -10,8 +9,6 @@ export default defineConfig({
   plugins: [
     react(),
     tailwindcss(),
-    // `import Foo from "./foo.svg?react"` gives a React component.
-    svgr(),
   ],
   resolve: {
     alias: { "@": fileURLToPath(new URL(".", import.meta.url)) },

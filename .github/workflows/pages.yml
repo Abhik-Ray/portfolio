@@ -54,6 +54,9 @@ jobs:
       # 4. Build using pnpm (base path for https://<user>.github.io/portfolio/)
       - name: Build with Vite
         run: pnpm run build:gh
+        env:
+          # Set under repo Settings → Secrets and variables → Actions → Variables
+          VITE_WEB3FORMS_KEY: ${{ vars.WEB3FORMS_KEY }}
 
       - name: Upload artifact
         uses: actions/upload-pages-artifact@v3

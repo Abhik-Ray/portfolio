@@ -54,7 +54,8 @@ function Button({
       data-slot="button"
       data-variant={variant}
       data-size={size}
-      className={cn(buttonVariants({ variant, size, className }), "relative overflow-hidden *:relative *:z-10")}
+      // className last so callers can override these (e.g. the carousel arrows need `absolute`)
+      className={cn(buttonVariants({ variant, size }), "relative overflow-hidden *:relative *:z-10", className)}
       {...props}
     >
       {/* Fill animation overlay */}

@@ -1,5 +1,6 @@
 import "./index.css";
 
+import { MotionConfig } from "framer-motion";
 import { StrictMode } from "react";
 import { createRoot } from "react-dom/client";
 
@@ -10,6 +11,9 @@ import App from "./App";
 createRoot(document.getElementById("root")!).render(
   <StrictMode>
     <SmoothScrolling />
-    <App />
+    {/* "user": skip transform/layout animations when the OS asks for reduced motion */}
+    <MotionConfig reducedMotion="user">
+      <App />
+    </MotionConfig>
   </StrictMode>,
 );

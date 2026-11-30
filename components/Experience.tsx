@@ -30,44 +30,33 @@ const itemVariants = {
 // Static experience data
 const experiences = [
   {
-    id: 'arcadis-fullstack',
+    id: 'arcadis',
     company: 'Arcadis',
-    role: 'Fullstack Developer',
-    period: 'Jul 2022 - Present',
+    period: 'Oct 2021 - Present',
+    // Newest first: reads as a promotion ladder
+    roles: [
+      { title: 'Software Developer II', period: 'Dec 2024 - Present' },
+      { title: 'Software Developer', period: 'Jul 2022 - Dec 2024' },
+      { title: 'Software Development Intern', period: 'Oct 2021 - Jul 2022' },
+    ],
     highlights: [
-      'Built and maintained large-scale apps using React, Next.js and TypeScript; led front-end architecture and reusable component libraries.',
-      'Migrated bundling (Webpack → Vite) and improved DX with pre-commit hooks, linting and CI automation.',
-      'Modernized legacy codebases to TypeScript + functional components, improving maintainability.',
-      'Implemented robust auth flows (JWT access + refresh), role-based access and scalable data strategies.',
-      'Integrated mapping solutions (React Leaflet, Google Maps, MapLibre) for scalable geospatial features.',
+      'Co-led a 4-person frontend team on a statewide emergency platform, owning feature planning, tech debt and architecture, and mentored interns.',
+      'Architected a notification microservice that replaced OneSignal, saving $100,000/year in licensing.',
+      'Migrated bundling from Webpack to Vite, cutting builds from 1.3 minutes to 5 seconds, and added pre-commit hooks, linting and CI automation.',
+      'Refactored 100+ files (10,000+ LOC) to functional TypeScript with Redux Toolkit.',
+      'Moved a 511 traffic platform serving 1M+ commuters from Google Maps to MapLibre, cutting mapping costs by an estimated 60%+.',
+      'Implemented auth flows (JWT access + refresh), role-based access and scalable data strategies.',
       'Improved Lighthouse performance to 90+ via code-splitting, memoization, caching and lazy loading.',
-      'Introduced real-time interactions (WebSockets) and Jest + RTL testing culture to reduce bugs.',
-    ]
-  },
-  {
-    id: 'arcadis-intern',
-    company: 'Arcadis',
-    role: 'Internship',
-    period: 'Oct 2021 - July 2022',
-    highlights: [
-      'Worked on building and maintaining UI features using React and modern JavaScript.',
-      'Assisted in developing reusable components and improving overall code structure.',
-      'Collaborated with designers and senior developers to implement responsive layouts.',
-      'Debugged UI issues and helped improve performance and user experience.',
-      'Gained hands-on experience with real-world development workflows and team collaboration.',
     ]
   },
   {
     id: 'highradius',
-    company: 'Highradius',
-    role: 'Internship',
-    period: 'Jan 2021 - March 2021',
+    company: 'HighRadius',
+    period: 'Jan 2021 - Mar 2021',
+    roles: [{ title: 'Machine Learning & React Intern', period: 'Jan 2021 - Mar 2021' }],
     highlights: [
-      'Contributed to developing a machine learning model aimed at predicting business-related outcomes.',
-      'Assisted in data preprocessing, model training, and evaluating prediction results.',
-      'Integrated ML outputs into a web interface for visualization and interaction.',
-      'Worked on the front end using React to build UI components for the platform.',
-      'Learned how ML systems connect with web applications in a production-like environment.',
+      'Built a machine learning model to predict business outcomes, from data preprocessing through training and evaluation.',
+      "Surfaced the model's predictions in a React web interface for visualization and interaction.",
     ]
   }
 ] as const;
@@ -88,9 +77,21 @@ const ExperienceItem = memo(({ experience }: { experience: typeof experiences[nu
           <h3 className="text-5xl font-semibold text-yellow-400">
             {experience.company}
           </h3>
-          <p className="text-sm italic text-yellow-400">
-            {experience.role} • {experience.period}
-          </p>
+          {experience.roles.length === 1 ? (
+            <p className="text-sm italic text-yellow-400">
+              {experience.roles[0].title} • {experience.period}
+            </p>
+          ) : (
+            // Promotion timeline: newest role on top, highlighted
+            <ol className="mt-3 border-l-2 border-yellow-400/40 pl-4 space-y-1">
+              {experience.roles.map((role, i) => (
+                <li key={role.title} className={`relative text-sm italic ${i === 0 ? "text-yellow-400" : "text-yellow-400/60"}`}>
+                  <span aria-hidden="true" className={`absolute -left-[1.4rem] top-1.5 size-2.5 border-2 border-yellow-400 ${i === 0 ? "bg-yellow-400" : "bg-black"}`} />
+                  {role.title} • {role.period}
+                </li>
+              ))}
+            </ol>
+          )}
         </div>
       </div>
 
@@ -113,9 +114,9 @@ const Experience: React.FC = () => {
     >
       <div className="max-w-7xl mx-auto px-4 md:px-8 lg:px-16 relative z-10">
         <header className="mb-10">
-          <h1 className="text-4xl md:text-6xl lg:text-8xl font-thin">
+          <h2 className="text-4xl md:text-6xl lg:text-8xl font-thin">
             Experience
-          </h1>
+          </h2>
         </header>
 
         <motion.ul 

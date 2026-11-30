@@ -1,4 +1,4 @@
-import { motion, useMotionValue, useScroll, useSpring, useTransform } from "framer-motion";
+import { motion, useMotionValue, useReducedMotion, useScroll, useSpring, useTransform } from "framer-motion";
 import { useEffect, useState } from "react";
 
 interface GridBGProps {
@@ -51,6 +51,7 @@ function GridLines({ color, scale, id }: { color: string; scale: number; id: str
  */
 export default function GridBG({ contactRef }: GridBGProps) {
     const scale = useDesignScale();
+    const reduceMotion = useReducedMotion();
 
     // Track mouse position
     const mouseX = useMotionValue(0);
@@ -67,6 +68,8 @@ export default function GridBG({ contactRef }: GridBGProps) {
     const y = useTransform(patternY, (v) => toOffset(v, window.innerHeight));
 
     useEffect(() => {
+        // No mouse-follow drift for reduced-motion users
+        if (reduceMotion) return;
         const handleMouseMove = (e: MouseEvent) => {
             mouseX.set(e.clientX);
             mouseY.set(e.clientY);
@@ -74,7 +77,7 @@ export default function GridBG({ contactRef }: GridBGProps) {
 
         window.addEventListener("mousemove", handleMouseMove);
         return () => window.removeEventListener("mousemove", handleMouseMove);
-    }, [mouseX, mouseY]);
+    }, [mouseX, mouseY, reduceMotion]);
 
     // Track scroll progress from start until hero parent div is completely off screen
     const { scrollYProgress } = useScroll({

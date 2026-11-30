@@ -1,24 +1,25 @@
 import { AnimatePresence, motion } from 'framer-motion';
 import React, { memo, useCallback, useMemo, useState } from 'react';
 
-// Images live in /art (outside public/): Vite only bundles the ones referenced here, and only if this component is imported.
+// WebP copies live in /art/web (outside public/), so Vite only bundles the ones referenced here; the PNGs in /art are the full-size sources.
+// thumb (640px) fills the grid, src (max 1920px) is loaded only when an artwork is opened.
 // Move static data outside component to prevent re-creation on every render
 const artworks = [
-    { id: 1, src: new URL('../art/cyberpunk-bedroom.png', import.meta.url).href, title: 'Cyberpunk Bedroom', category: 'Environment' },
-    { id: 2, src: new URL('../art/assassins_creed_neon.png', import.meta.url).href, title: 'Assassin\'s Creed Neon', category: 'Wallpaper' },
-    { id: 3, src: new URL('../art/rainbow6_neon.png', import.meta.url).href, title: 'Rainbow 6 Neon', category: 'Wallpaper' },
-    { id: 4, src: new URL('../art/skyrim_neon.png', import.meta.url).href, title: 'Skyrim Neon', category: 'Wallpaper' },
-    { id: 5, src: new URL('../art/oblivion_neon.png', import.meta.url).href, title: 'Oblivion Neon', category: 'Wallpaper' },
-    { id: 6, src: new URL('../art/Altair!!.png', import.meta.url).href, title: 'Altair', category: 'Character' },
-    { id: 7, src: new URL('../art/altair4k.png', import.meta.url).href, title: 'Altair 4K', category: 'Character' },
-    { id: 8, src: new URL('../art/altairknives.png', import.meta.url).href, title: 'Altair Knives', category: 'Character' },
-    { id: 9, src: new URL('../art/TieFighter.png', import.meta.url).href, title: 'Tie Fighter', category: 'Model' },
-    { id: 10, src: new URL('../art/UberCar.png', import.meta.url).href, title: 'Uber Car', category: 'Model' },
-    { id: 11, src: new URL('../art/UberCarReplica.png', import.meta.url).href, title: 'Uber Car', category: 'Model' },
-    { id: 12, src: new URL('../art/bonfire.png', import.meta.url).href, title: 'Bonfire', category: 'Wallpaper' },
-    { id: 13, src: new URL('../art/zelda.png', import.meta.url).href, title: 'Zelda', category: 'Wallpaper' },
-    { id: 14, src: new URL('../art/Tai.png', import.meta.url).href, title: 'Tai', category: 'Model' },
-    { id: 15, src: new URL('../art/Render1-200-1080.png', import.meta.url).href, title: 'Swedish Stuga', category: 'Environment' },
+    { id: 1, src: new URL('../art/web/cyberpunk-bedroom.webp', import.meta.url).href, thumb: new URL('../art/web/cyberpunk-bedroom-thumb.webp', import.meta.url).href, title: 'Cyberpunk Bedroom', category: 'Environment' },
+    { id: 2, src: new URL('../art/web/assassins-creed-neon.webp', import.meta.url).href, thumb: new URL('../art/web/assassins-creed-neon-thumb.webp', import.meta.url).href, title: 'Assassin\'s Creed Neon', category: 'Wallpaper' },
+    { id: 3, src: new URL('../art/web/rainbow6-neon.webp', import.meta.url).href, thumb: new URL('../art/web/rainbow6-neon-thumb.webp', import.meta.url).href, title: 'Rainbow 6 Neon', category: 'Wallpaper' },
+    { id: 4, src: new URL('../art/web/skyrim-neon.webp', import.meta.url).href, thumb: new URL('../art/web/skyrim-neon-thumb.webp', import.meta.url).href, title: 'Skyrim Neon', category: 'Wallpaper' },
+    { id: 5, src: new URL('../art/web/oblivion-neon.webp', import.meta.url).href, thumb: new URL('../art/web/oblivion-neon-thumb.webp', import.meta.url).href, title: 'Oblivion Neon', category: 'Wallpaper' },
+    { id: 6, src: new URL('../art/web/altair.webp', import.meta.url).href, thumb: new URL('../art/web/altair-thumb.webp', import.meta.url).href, title: 'Altair', category: 'Character' },
+    { id: 7, src: new URL('../art/web/altair4k.webp', import.meta.url).href, thumb: new URL('../art/web/altair4k-thumb.webp', import.meta.url).href, title: 'Altair 4K', category: 'Character' },
+    { id: 8, src: new URL('../art/web/altairknives.webp', import.meta.url).href, thumb: new URL('../art/web/altairknives-thumb.webp', import.meta.url).href, title: 'Altair Knives', category: 'Character' },
+    { id: 9, src: new URL('../art/web/tiefighter.webp', import.meta.url).href, thumb: new URL('../art/web/tiefighter-thumb.webp', import.meta.url).href, title: 'Tie Fighter', category: 'Model' },
+    { id: 10, src: new URL('../art/web/ubercar.webp', import.meta.url).href, thumb: new URL('../art/web/ubercar-thumb.webp', import.meta.url).href, title: 'Uber Car', category: 'Model' },
+    { id: 11, src: new URL('../art/web/ubercarreplica.webp', import.meta.url).href, thumb: new URL('../art/web/ubercarreplica-thumb.webp', import.meta.url).href, title: 'Uber Car Replica', category: 'Model' },
+    { id: 12, src: new URL('../art/web/bonfire.webp', import.meta.url).href, thumb: new URL('../art/web/bonfire-thumb.webp', import.meta.url).href, title: 'Bonfire', category: 'Wallpaper' },
+    { id: 13, src: new URL('../art/web/zelda.webp', import.meta.url).href, thumb: new URL('../art/web/zelda-thumb.webp', import.meta.url).href, title: 'Zelda', category: 'Wallpaper' },
+    { id: 14, src: new URL('../art/web/tai.webp', import.meta.url).href, thumb: new URL('../art/web/tai-thumb.webp', import.meta.url).href, title: 'Tai', category: 'Model' },
+    { id: 15, src: new URL('../art/web/render1-200-1080.webp', import.meta.url).href, thumb: new URL('../art/web/render1-200-1080-thumb.webp', import.meta.url).href, title: 'Swedish Stuga', category: 'Environment' },
 ] as const;
 
 const categories = ['All', 'Environment', 'Wallpaper', 'Character', 'Model'] as const;
@@ -30,7 +31,7 @@ const ArtworkCard = memo(({ artwork, onClick }: { artwork: typeof artworks[numbe
         style={{ willChange: 'transform' }}
     >
         {/* Neon Border Effect */}
-        <div className="absolute inset-0 border-2 border-transparent group-hover:border-foreground transition-all duration-300 z-20 pointer-events-none group-hover:shadow-[0_0_30px_hsl(var(--foreground)/0.6),inset_0_0_30px_hsl(var(--foreground)/0.1)]" style={{ willChange: 'border-color, box-shadow' }}></div>
+        <div className="absolute inset-0 border-2 border-transparent group-hover:border-foreground transition-all duration-300 z-20 pointer-events-none group-hover:shadow-[0_0_30px_color-mix(in_oklch,var(--foreground)_60%,transparent),inset_0_0_30px_color-mix(in_oklch,var(--foreground)_10%,transparent)]" style={{ willChange: 'border-color, box-shadow' }}></div>
         
         {/* Corner Accents */}
         <div className="absolute top-0 left-0 w-4 h-4 border-t-2 border-l-2 border-foreground/50 z-10 group-hover:w-6 group-hover:h-6 transition-all duration-300"></div>
@@ -40,12 +41,11 @@ const ArtworkCard = memo(({ artwork, onClick }: { artwork: typeof artworks[numbe
 
         <div className="relative aspect-[4/3] bg-black/50">
             <img
-                src={artwork.src}
+                src={artwork.thumb}
                 alt={artwork.title}
                 loading="lazy"
                 decoding="async"
-                className="absolute inset-0 w-full h-full object-cover group-hover:opacity-80 transition-opacity duration-300"
-                sizes="(max-width: 768px) 100vw, (max-width: 1200px) 50vw, 33vw"
+                className="absolute inset-0 w-full h-full object-cover brightness-75 group-hover:brightness-100 transition duration-300"
             />
             
             {/* Overlay */}
@@ -102,7 +102,7 @@ const Art: React.FC = () => {
             {/* Cyberpunk Header */}
             <div className="max-w-7xl mx-auto px-4 md:px-8 lg:px-16 mb-16">
                 <header className="mb-10">
-                    <h1 className="text-4xl md:text-6xl lg:text-8xl font-thin">Blender Showcase</h1>
+                    <h2 className="text-4xl md:text-6xl lg:text-8xl font-thin">Blender Showcase</h2>
                 </header>
 
                 {/* Category Filters */}
@@ -119,8 +119,8 @@ const Art: React.FC = () => {
                             onClick={() => setFilter(category)}
                             className={`px-6 py-2 border-2 transition-all duration-300 font-mono text-sm uppercase tracking-wider ${
                                 filter === category
-                                    ? 'border-foreground bg-foreground/20 text-foreground shadow-[0_0_15px_hsl(var(--foreground)/0.5)]'
-                                    : 'border-foreground/30 text-foreground/70 hover:border-foreground/60 hover:text-foreground hover:shadow-[0_0_10px_hsl(var(--foreground)/0.3)]'
+                                    ? 'border-foreground bg-foreground/20 text-foreground shadow-[0_0_15px_color-mix(in_oklch,var(--foreground)_50%,transparent)]'
+                                    : 'border-foreground/30 text-foreground/70 hover:border-foreground/60 hover:text-foreground hover:shadow-[0_0_10px_color-mix(in_oklch,var(--foreground)_30%,transparent)]'
                             }`}
                         >
                             {category}
@@ -168,14 +168,13 @@ const Art: React.FC = () => {
                         >
                             <div className="relative max-w-6xl w-full h-full pointer-events-auto">
                                 {/* Glowing Border */}
-                                <div className="absolute inset-0 border-4 border-foreground shadow-[0_0_50px_hsl(var(--foreground)/0.8)]"></div>
+                                <div className="absolute inset-0 border-4 border-foreground shadow-[0_0_50px_color-mix(in_oklch,var(--foreground)_80%,transparent)]"></div>
                                 
                                 <div className="relative w-full h-full">
                                     <img
                                         src={selectedArtwork.src}
                                         alt={selectedArtwork.title}
                                         className="absolute inset-0 w-full h-full object-contain"
-                                        sizes="100vw"
                                         fetchPriority="high"
                                     />
                                 </div>
@@ -194,7 +193,7 @@ const Art: React.FC = () => {
                                 {/* Navigation Buttons */}
                                 {selectedIndex > 0 && (
                                     <button
-                                        className="absolute left-4 top-1/2 -translate-y-1/2 w-14 h-14 bg-foreground/90 border-2 border-foreground text-background font-bold text-3xl hover:scale-110 transition-transform duration-200 shadow-[0_0_20px_hsl(var(--foreground)/0.5)]"
+                                        className="absolute left-4 top-1/2 -translate-y-1/2 w-14 h-14 bg-foreground/90 border-2 border-foreground text-background font-bold text-3xl hover:scale-110 transition-transform duration-200 shadow-[0_0_20px_color-mix(in_oklch,var(--foreground)_50%,transparent)]"
                                         onClick={goToPrevious}
                                     >
                                         ‹
@@ -202,7 +201,7 @@ const Art: React.FC = () => {
                                 )}
                                 {selectedIndex < filteredArtworks.length - 1 && (
                                     <button
-                                        className="absolute right-4 top-1/2 -translate-y-1/2 w-14 h-14 bg-foreground/90 border-2 border-foreground text-background font-bold text-3xl hover:scale-110 transition-transform duration-200 shadow-[0_0_20px_hsl(var(--foreground)/0.5)]"
+                                        className="absolute right-4 top-1/2 -translate-y-1/2 w-14 h-14 bg-foreground/90 border-2 border-foreground text-background font-bold text-3xl hover:scale-110 transition-transform duration-200 shadow-[0_0_20px_color-mix(in_oklch,var(--foreground)_50%,transparent)]"
                                         onClick={goToNext}
                                     >
                                         ›

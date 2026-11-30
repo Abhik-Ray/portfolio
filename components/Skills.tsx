@@ -1,4 +1,4 @@
-import React, { memo } from "react";
+import React, { memo, useState } from "react";
 import { Tooltip, TooltipContent, TooltipTrigger } from "./ui/tooltip";
 
 import { Plus } from "lucide-react";
@@ -10,62 +10,122 @@ const skills = [
   {
     name: "TypeScript",
     logo: "/vectors/typescript-logo.svg",
-    hint: "Practiced strict types, interfaces, custom rules and always avoided 'any'",
+    hint: "Strict types and interfaces, no 'any'. Led a 10,000+ LOC migration from class components to functional TypeScript",
   },
   {
     name: "React",
     logo: "/vectors/react-logo.svg",
-    hint: "Proficient in Redux Toolkit, Zustand, React Query, Jotai, Sagas, Testing Library, Motion, React Router etc.",
+    hint: "Redux Toolkit, TanStack Query, Zustand, React Router, Motion and Testing Library. Go-to frontend specialist on my team",
   },
   {
     name: "Next.js",
     logo: "/vectors/next-js-logo.svg",
-    hint: "Implemented performant SSR PWA applications with good Lighthouse scores",
-  },
-  {
-    name: "Tailwind CSS",
-    logo: "/vectors/tailwind-logo.svg",
-    hint: "Built responsive components on the fly",
+    hint: "Full-stack SSR PWAs with Prisma and PostgreSQL, including service-worker push notifications",
   },
   {
     name: "React Native",
     logo: "/vectors/react-native-logo.svg",
-    hint: "Built cross platform fast and maintainable applications",
+    hint: "Upgraded React Native across 3 production apps and built cross-platform features for web, mobile and Teams",
   },
   {
-    name: "Flutter",
-    logo: "/vectors/flutter-logo.svg",
-    hint: "Built Responsive, crisp Android apps",
+    name: "Tailwind CSS",
+    logo: "/vectors/tailwind-logo.svg",
+    hint: "Responsive, accessible UI with Tailwind and shadcn/ui",
   },
   {
-    name: "Prisma",
-    logo: "/vectors/prisma-logo.svg",
-    hint: "Wrote efficient, reusable queries for both api and from components",
+    name: "Vite",
+    logo: "/vectors/vite-logo.svg",
+    hint: "Led a Webpack/Grunt to Vite migration that cut builds from 1.3 minutes to 5 seconds",
+  },
+  {
+    name: "Redux Toolkit",
+    logo: "/vectors/redux-logo.svg",
+    hint: "Moved large legacy codebases to Redux Toolkit for predictable state",
+  },
+  {
+    name: "Leaflet & MapLibre",
+    logo: "/vectors/leaflet-logo.svg",
+    hint: "Rewrote React Leaflet adapters for floor plans and moved a 1M+ user platform from Google Maps to MapLibre + HERE",
+  },
+  {
+    name: "Laravel",
+    logo: "/vectors/laravel-logo.svg",
+    hint: "Architected a notification microservice with AWS SQS and FCM that replaced OneSignal, saving $100k/year",
   },
   {
     name: "CakePHP",
     logo: "/vectors/cakephp-logo.svg",
-    hint: "Wrote clean, efficient MVC components",
+    hint: "Logging behaviors, JWT signing and query optimizations in a production MVC backend",
+  },
+  {
+    name: "FastAPI",
+    logo: "/vectors/fastapi-logo.svg",
+    hint: "Built serverless backend endpoints on DynamoDB and AWS EventBridge",
+  },
+  {
+    name: ".NET",
+    logo: "/vectors/dotnet-logo.svg",
+    hint: "Worked on a large C# .NET traffic platform with a Canadian team across time zones",
+  },
+  {
+    name: "PostgreSQL",
+    logo: "/vectors/postgresql-logo.svg",
+    hint: "Relational data modelling and queries through Prisma",
+  },
+  {
+    name: "AWS",
+    logo: "/vectors/aws-logo.svg",
+    hint: "SQS, EventBridge, DynamoDB and S3, with LocalStack for local development",
+  },
+  {
+    name: "Docker",
+    logo: "/vectors/docker-logo.svg",
+    hint: "Containerized services and local AWS stacks for consistent development",
+  },
+  {
+    name: "Firebase",
+    logo: "/vectors/firebase-logo.svg",
+    hint: "Firebase Cloud Messaging for push notifications and Firebase for mobile apps",
+  },
+  {
+    name: "Vitest",
+    logo: "/vectors/vitest-logo.svg",
+    hint: "Unit testing with Vitest, Jest and React Testing Library, plus AI-assisted test generation",
+  },
+  {
+    name: "GitHub Copilot",
+    logo: "/vectors/githubcopilot-logo.svg",
+    hint: "Daily Copilot CLI with parallel agents and custom test-generation agents, behind a 4-stage review gate for AI code",
+  },
+  {
+    name: "Prisma",
+    logo: "/vectors/prisma-logo.svg",
+    hint: "Efficient, reusable queries for APIs and server components",
+  },
+  {
+    name: "Flutter",
+    logo: "/vectors/flutter-logo.svg",
+    hint: "Built responsive, crisp Android apps",
   },
   {
     name: "Unity",
     logo: "/vectors/unity-logo.svg",
-    hint: "Built variety of games, both in 2D and 3D engines",
+    hint: "Built a variety of games in both 2D and 3D",
   },
   {
     name: "Blender",
     logo: "/vectors/blender-logo.svg",
-    hint: "Built many scenes and objects to be used in different applications",
+    hint: "Built scenes and models for a range of projects",
   },
   {
     name: "Illustrator",
     logo: "/vectors/illustrator-logo.svg",
-    hint: "Built pixel perfect SVG to be used in various applications",
+    hint: "Pixel-perfect SVGs for apps and the web",
   },
   {
     name: "Inkscape",
     logo: "/vectors/inkscape-logo.svg",
-    hint: "Built pixel perfect SVG to be used in various applications",
+    hint: "Pixel-perfect SVGs for apps and the web",
   },
 ] as const;
 
@@ -114,24 +174,40 @@ const SkillItem = memo(({ skill, ...props }: { skill: (typeof skills)[number] } 
 
 SkillItem.displayName = "SkillItem";
 
+// Radix tooltips open on hover/focus only, so touch users never saw the hints.
+// A tap now opens it; tapping anywhere else closes it.
+function SkillWithHint({ skill }: { skill: (typeof skills)[number] }) {
+  const [open, setOpen] = useState(false);
+  return (
+    <Tooltip open={open} onOpenChange={setOpen} delayDuration={500}>
+      <TooltipTrigger
+        asChild
+        onClick={(e) => {
+          e.preventDefault(); // stops Radix closing it again on click
+          setOpen(true);
+        }}
+      >
+        <SkillItem skill={skill} />
+      </TooltipTrigger>
+      {/* collisionPadding + max width keep long hints wrapped inside the screen on phones */}
+      <TooltipContent collisionPadding={16} className="text-sm max-w-[min(20rem,calc(100vw-2rem))] whitespace-normal text-balance">
+        {skill.hint}
+      </TooltipContent>
+    </Tooltip>
+  );
+}
+
 const Skills: React.FC = () => {
   return (
     <section className="py-20">
       <div className="max-w-7xl mx-auto px-4 md:px-8 lg:px-16">
         <header className="mb-10">
-          <h1 className="text-4xl md:text-6xl lg:text-8xl font-thin">Skills</h1>
+          <h2 className="text-4xl md:text-6xl lg:text-8xl font-thin">Skills</h2>
         </header>
         {/* Skills component */}
         <ul className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 gap-4 md:gap-8 lg:gap-20">
           {skills.map((skill) => (
-            <Tooltip key={skill.name} delayDuration={500}>
-              <TooltipTrigger asChild>
-                <SkillItem skill={skill} />
-              </TooltipTrigger>
-              <TooltipContent className="text-sm">
-                {skill.hint}
-              </TooltipContent>
-            </Tooltip>
+            <SkillWithHint key={skill.name} skill={skill} />
           ))}
         </ul>
       </div>
